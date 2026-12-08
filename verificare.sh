@@ -15,3 +15,4 @@ while read -r ip host rest; do
     fi
 done < /etc/hosts
 EOF
+echo "Modificat de Petrescu"
