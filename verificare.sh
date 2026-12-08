@@ -1,16 +1,17 @@
+cat << 'EOF' > check_hosts.sh
 #!/bin/bash
 
-while read -r ip host rest
-do
-    if [[ -z "$ip" || "$ip" == \#* ]]; then
-        continue
+# $1 = nume host, $2 = adresa IP, $3 = server DNS
+verifica_ip() {
+    if ! nslookup "$1" "$3" 2>/dev/null | grep -q "Address: $2"; then
+        echo "IP invalid pentru $1: $2 (verificat cu DNS $3)"
     fi
+}
 
-    dns_ip=$(nslookup "$host" 1.1.1.1 2>/dev/null |
-             awk '/^Address: / {ip=$2} END {print ip}')
-
-    if [[ "$ip" != "$dns_ip" ]]; then
-        echo "IP gresit for $host in /etc/hosts!"
+while read -r ip host rest; do
+    # Ignorăm liniile goale și comentariile
+    if [[ -n "$ip" && "$ip" != \#* ]]; then
+        verifica_ip "$host" "$ip" "8.8.8.8"
     fi
-
 done < /etc/hosts
+EOF
